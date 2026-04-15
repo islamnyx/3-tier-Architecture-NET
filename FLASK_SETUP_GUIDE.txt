@@ -1,0 +1,238 @@
+FLASK SETUP GUIDE - NSCS CYBERSECURITY PORTAL
+==============================================
+
+PROJECT STRUCTURE
+=================
+
+C:\xampp\htdocs\flask_nscs\
+├── app.py (main application file)
+├── templates\
+│   ├── login.html
+│   └── welcome.html
+└── static\
+    └── (for future CSS/JS if needed)
+
+
+STEP 1: CREATE PROJECT FOLDER
+=============================
+
+1. Open File Explorer
+2. Navigate to: C:\xampp\htdocs\
+3. Create a new folder: flask_nscs
+4. Inside flask_nscs, create a folder: templates
+
+
+STEP 2: CREATE FILES
+====================
+
+Create the main Flask app file:
+
+File location: C:\xampp\htdocs\flask_nscs\app.py
+Copy the entire content from the flask_app.py file provided
+
+
+Create the HTML templates:
+
+File location: C:\xampp\htdocs\flask_nscs\templates\login.html
+Copy the entire content from flask_login.html
+
+File location: C:\xampp\htdocs\flask_nscs\templates\welcome.html
+Copy the entire content from flask_welcome.html
+
+
+STEP 3: VERIFY DATABASE
+=======================
+
+Make sure your MySQL database is set up:
+
+✓ Database name: nscs_project
+✓ Table name: users
+✓ Columns: id, username, password, name, created_at
+
+Test data should exist:
+- admin / password123
+- john / john2024
+- sarah / sarah2024
+- ahmed / ahmed2024
+
+If not sure, use phpMyAdmin to verify:
+1. Go to http://localhost/phpmyadmin
+2. Select nscs_project database
+3. Check users table exists and has data
+
+
+STEP 4: RUN THE FLASK APPLICATION
+==================================
+
+1. Open Command Prompt
+2. Navigate to the flask project:
+   cd C:\xampp\htdocs\flask_nscs
+
+3. Run the application:
+   python app.py
+
+4. You should see:
+   WARNING in app.run_simple
+   Running on http://127.0.0.1:5000
+
+5. Keep this Command Prompt window OPEN
+
+
+STEP 5: TEST IN BROWSER
+=======================
+
+1. Open your web browser
+2. Go to: http://localhost:5000/
+3. You should see the INCREDIBLE premium login page
+4. Test with credentials:
+   - Username: admin
+   - Password: password123
+
+5. You should be redirected to the welcome dashboard showing:
+   - Welcome message with your name
+   - Account status
+   - Access level
+   - Session security info
+   - School information with features
+
+
+STEP 6: TEST LOGOUT
+===================
+
+1. On the welcome page, click the "LOGOUT" button
+2. You should be redirected back to login page
+3. Try to go directly to http://localhost:5000/welcome
+4. It should redirect you to login (session protection works!)
+
+
+TROUBLESHOOTING
+===============
+
+ERROR: "No module named 'flask'"
+SOLUTION: Run: pip install flask flask-mysqldb
+
+ERROR: "No module named 'MySQLdb'"
+SOLUTION: Run: pip install mysqlclient
+
+ERROR: "Can't connect to database"
+SOLUTION: 
+- Check MySQL is running in XAMPP
+- Verify database name is 'nscs_project'
+- Check user credentials in app.py
+
+ERROR: "Templates not found"
+SOLUTION: Verify folder structure is correct
+- C:\xampp\htdocs\flask_nscs\
+  └── templates\
+      ├── login.html
+      └── welcome.html
+
+ERROR: Port 5000 already in use
+SOLUTION: Change port in app.py line:
+app.run(debug=True, host='0.0.0.0', port=5001)  # Change 5000 to 5001
+
+ERROR: Page looks broken/no styling
+SOLUTION: This is normal if CSS doesn't load. The styles are inline, so:
+1. Hard refresh browser: Ctrl + Shift + Delete
+2. Clear cache and reload
+3. Try incognito mode
+
+
+ADVANCED: STOP THE SERVER
+==========================
+
+To stop Flask server:
+1. Go to Command Prompt
+2. Press: Ctrl + C
+3. You'll see: KeyboardInterrupt
+
+To start again: python app.py
+
+
+OPTIONAL: CHANGE PORT
+=====================
+
+To run on different port (e.g., 8000):
+
+1. Open app.py
+2. Find the last line: if __name__ == '__main__':
+3. Change:
+   From: app.run(debug=True, host='0.0.0.0', port=5000)
+   To: app.run(debug=True, host='0.0.0.0', port=8000)
+4. Save and restart Flask
+5. Visit: http://localhost:8000/
+
+
+FEATURES OF THIS APPLICATION
+=============================
+
+✓ Premium cyberpunk design with gradients
+✓ Smooth animations and transitions
+✓ Glassmorphism effects
+✓ Animated background gradients
+✓ Floating particles
+✓ Grid overlay and scanlines
+✓ MySQL database integration
+✓ Secure session management
+✓ Responsive design for mobile
+✓ Advanced CSS effects
+✓ Professional UI/UX
+✓ Status badges and indicators
+✓ Real-time animations
+
+
+SECURITY NOTES
+==============
+
+This is a DEMO application for learning purposes:
+
+⚠ NOT for production use
+⚠ Passwords stored in plain text (use hashing in production)
+⚠ No CSRF protection
+⚠ No input validation/sanitization
+⚠ Debug mode enabled
+⚠ Secret key is hardcoded
+
+For production:
+- Use password hashing (bcrypt)
+- Enable CSRF protection
+- Use environment variables for secrets
+- Disable debug mode
+- Add input validation
+- Use HTTPS
+
+
+NEXT STEPS FOR YOUR PROJECT
+============================
+
+1. Create screenshots of login and welcome pages
+2. Record a demo video showing login flow
+3. Document the architecture
+4. Prepare your presentation
+5. Show your teacher the amazing design!
+
+
+FILE CHECKLIST
+==============
+
+Before running:
+✓ app.py exists in C:\xampp\htdocs\flask_nscs\
+✓ templates\login.html exists
+✓ templates\welcome.html exists
+✓ MySQL running with nscs_project database
+✓ Users table populated with test data
+✓ Flask and Flask-MySQLdb installed
+
+
+QUESTIONS?
+==========
+
+If something doesn't work:
+1. Read the error message carefully
+2. Check database connection
+3. Verify folder structure
+4. Ensure all packages are installed
+5. Make sure MySQL is running
+
+Good luck with your project!
+Your teacher will be AMAZED! 🚀

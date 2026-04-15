@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NSCS Project Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#00ff41;--green2:#00cc33;--green3:#008f22;--green4:rgba(0,255,65,0.06);
+  --bg:#000a00;--bg2:#000f02;--panel:rgba(0,12,2,0.95);
+  --border:rgba(0,255,65,0.2);--border2:rgba(0,255,65,0.45);
+  --text:#c0ffc8;--text2:#7abf82;--text-dim:#4a8f52;
+  --red:rgba(255,0,60,0.8);--yellow:#ffcc00;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);font-family:'Share Tech Mono',monospace;color:var(--text);font-size:13px;line-height:1.8;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.05) 3px,rgba(0,0,0,0.05) 4px);pointer-events:none;z-index:9999}
+
+/* MATRIX BG */
+#matrix{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;opacity:0.08;pointer-events:none}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(0,4,0,0.95);border-bottom:1px solid var(--border);
+  backdrop-filter:blur(20px);
+  display:flex;align-items:center;gap:4px;padding:10px 20px;
+  overflow-x:auto;
+}
+.nav-logo{font-family:'Orbitron',monospace;font-weight:900;font-size:12px;letter-spacing:4px;color:var(--green);margin-right:16px;white-space:nowrap;text-shadow:0 0 12px var(--green)}
+.nav-item{padding:5px 12px;font-size:10px;letter-spacing:2px;color:var(--text-dim);border:1px solid transparent;cursor:pointer;transition:all .2s;white-space:nowrap;text-decoration:none;text-transform:uppercase}
+.nav-item:hover,.nav-item.active{color:var(--green);border-color:var(--green);background:rgba(0,255,65,0.05);box-shadow:0 0 10px rgba(0,255,65,0.1)}
+
+/* CONTENT */
+.content{position:relative;z-index:1;padding-top:58px;max-width:1000px;margin:0 auto;padding-left:32px;padding-right:32px;padding-bottom:60px}
+
+/* COVER */
+#cover{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 0;border-bottom:1px solid var(--border)}
+.cover-badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--green);padding:5px 16px;font-size:10px;color:var(--green);letter-spacing:3px;margin-bottom:28px;animation:pulse-badge 2s ease-in-out infinite}
+@keyframes pulse-badge{0%,100%{box-shadow:0 0 0 0 rgba(0,255,65,0.4)}50%{box-shadow:0 0 0 8px rgba(0,255,65,0)}}
+.cover-icon{font-size:60px;margin-bottom:16px;filter:drop-shadow(0 0 20px var(--green));animation:icon-glow 2.5s ease-in-out infinite}
+@keyframes icon-glow{0%,100%{filter:drop-shadow(0 0 10px var(--green))}50%{filter:drop-shadow(0 0 30px var(--green)) drop-shadow(0 0 50px var(--green2))}}
+.cover-title{font-family:'Orbitron',monospace;font-size:clamp(2rem,6vw,4rem);font-weight:900;color:var(--green);text-shadow:0 0 30px var(--green),0 0 60px var(--green3);letter-spacing:4px;line-height:1.1;margin-bottom:12px}
+.cover-sub{font-size:12px;letter-spacing:4px;color:var(--text-dim);text-transform:uppercase;margin-bottom:28px}
+.cover-meta{display:flex;gap:32px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.cover-meta-item{text-align:center;padding:16px 24px;border:1px solid var(--border);background:var(--green4)}
+.cmv{font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:700;color:var(--green)}
+.cml{font-size:9px;letter-spacing:2px;color:var(--text-dim);margin-top:4px;text-transform:uppercase}
+
+/* SECTION */
+section{padding:60px 0;border-bottom:1px solid var(--border)}
+.section-tag{font-size:9px;letter-spacing:4px;color:var(--green);text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.section-tag::before{content:'';width:20px;height:1px;background:var(--green);display:inline-block}
+.section-tag::after{content:'';flex:1;height:1px;background:var(--border)}
+h2{font-family:'Orbitron',monospace;font-size:clamp(1.3rem,3vw,1.9rem);font-weight:700;color:var(--text);letter-spacing:1px;margin-bottom:6px}
+h3{font-family:'Orbitron',monospace;font-size:.95rem;font-weight:700;color:var(--green);letter-spacing:1px;margin:24px 0 10px}
+p{color:var(--text2);margin-bottom:14px;max-width:800px}
+
+/* SCREEN MOCKUP */
+.mockup{
+  background:rgba(0,8,0,0.9);
+  border:1px solid var(--border2);
+  border-radius:4px;
+  padding:0;
+  margin:24px 0;
+  overflow:hidden;
+  box-shadow:0 0 40px rgba(0,255,65,0.08);
+  position:relative;
+}
+.mockup-bar{
+  background:rgba(0,20,5,0.95);
+  border-bottom:1px solid var(--border);
+  padding:8px 14px;
+  display:flex;align-items:center;gap:8px;
+  font-size:10px;color:var(--text-dim);letter-spacing:1px;
+}
+.mockup-dot{width:10px;height:10px;border-radius:50%}
+.md-red{background:#ff4060}.md-yellow{background:#ffcc00}.md-green{background:var(--green)}
+.mockup-url{margin-left:12px;background:rgba(0,255,65,0.04);border:1px solid var(--border);padding:3px 12px;font-size:10px;color:var(--green);letter-spacing:1px;flex:1;max-width:340px}
+.mockup-body{padding:24px;min-height:180px;position:relative;overflow:hidden}
+
+/* LOGIN SCREEN MOCKUP */
+.mock-login{display:flex;flex-direction:column;align-items:center;gap:12px}
+.mock-logo-box{text-align:center;margin-bottom:6px}
+.mock-logo-icon{font-size:24px;filter:drop-shadow(0 0 8px var(--green))}
+.mock-logo-name{font-family:'Orbitron',monospace;font-size:14px;font-weight:900;color:var(--green);letter-spacing:4px;text-shadow:0 0 10px var(--green)}
+.mock-input{width:280px;background:rgba(0,255,65,0.04);border:1px solid var(--border);padding:8px 12px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--green)}
+.mock-input-label{width:280px;font-size:9px;letter-spacing:2px;color:var(--text-dim);margin-bottom:3px;text-transform:uppercase}
+.mock-btn{width:280px;background:transparent;border:1px solid var(--green);color:var(--green);font-family:'Orbitron',monospace;font-size:10px;letter-spacing:3px;padding:9px;margin-top:4px}
+.mock-tabs{display:flex;width:280px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.mock-tab{flex:1;padding:7px;text-align:center;font-size:9px;letter-spacing:2px;color:var(--text-dim)}
+.mock-tab.active{color:var(--green);border-bottom:2px solid var(--green)}
+.mock-sec-badge{width:280px;text-align:center;font-size:8px;color:var(--text-dim);border-top:1px solid var(--border);padding-top:10px;margin-top:4px;letter-spacing:1px}
+
+/* WELCOME MOCKUP */
+.mock-topbar{background:rgba(0,5,0,0.95);border-bottom:1px solid var(--border);padding:8px 14px;display:flex;align-items:center;justify-content:space-between;font-size:9px;color:var(--text-dim)}
+.mock-topbar-logo{font-family:'Orbitron',monospace;font-weight:900;font-size:10px;color:var(--green);letter-spacing:3px}
+.mock-topbar-right{display:flex;gap:14px;align-items:center}
+.mock-logout{border:1px solid rgba(255,0,60,0.5);color:rgba(255,0,60,0.8);padding:3px 8px;font-size:8px}
+.mock-banner{background:rgba(0,255,65,0.04);border:1px solid var(--border2);padding:14px 18px;margin:12px 0;position:relative}
+.mock-banner-title{font-family:'Orbitron',monospace;font-size:13px;font-weight:900;color:var(--green);text-shadow:0 0 12px var(--green)}
+.mock-banner-sub{font-size:9px;color:var(--text-dim);margin-top:3px}
+.mock-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.mock-card{background:rgba(0,12,2,0.9);border:1px solid var(--border);padding:10px;text-align:center}
+.mock-card-val{font-family:'Orbitron',monospace;font-size:11px;font-weight:700;color:var(--green)}
+.mock-card-lbl{font-size:8px;color:var(--text-dim);margin-top:2px;letter-spacing:1px}
+
+/* MATRIX MOCKUP OVERLAY */
+.matrix-overlay{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;overflow:hidden;opacity:0.08}
+.matrix-col{position:absolute;top:0;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--green);line-height:14px;animation:matrix-fall linear infinite}
+@keyframes matrix-fall{from{transform:translateY(-200px)}to{transform:translateY(400px)}}
+
+/* CODE BLOCK */
+pre{
+  background:rgba(0,8,0,0.95);border:1px solid var(--border);
+  padding:18px 20px;overflow-x:auto;margin:16px 0;
+  font-family:'Share Tech Mono',monospace;font-size:12px;line-height:1.7;
+  position:relative;
+}
+pre::before{content:attr(data-label);position:absolute;top:8px;right:12px;font-size:9px;letter-spacing:2px;color:var(--text-dim)}
+.kw{color:#ff79c6}.fn{color:var(--green)}.cm{color:var(--text-dim);font-style:italic}.str{color:#f1fa8c}.var{color:#8be9fd}
+
+/* FEATURE GRID */
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:20px 0}
+.feat-card{background:var(--panel);border:1px solid var(--border);padding:20px;transition:all .25s;position:relative;overflow:hidden}
+.feat-card:hover{border-color:var(--border2);box-shadow:0 0 20px rgba(0,255,65,0.07);transform:translateY(-2px)}
+.feat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent);opacity:0;transition:.3s}
+.feat-card:hover::before{opacity:1}
+.feat-icon{font-size:22px;margin-bottom:10px;filter:drop-shadow(0 0 6px var(--green))}
+.feat-title{font-family:'Orbitron',monospace;font-size:11px;font-weight:700;color:var(--green);letter-spacing:1px;margin-bottom:6px}
+.feat-desc{font-size:11px;color:var(--text2);line-height:1.6}
+
+/* FLOW */
+.flow{display:flex;flex-direction:column;gap:0;margin:20px 0;max-width:600px}
+.flow-step{display:flex;gap:16px;align-items:flex-start;padding:14px 0;border-left:2px solid var(--border);padding-left:20px;position:relative}
+.flow-step::before{content:'';position:absolute;left:-5px;top:18px;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.flow-step:last-child{border-left-color:transparent}
+.flow-n{font-family:'Orbitron',monospace;font-size:11px;font-weight:700;color:var(--green);min-width:28px}
+.flow-text strong{display:block;color:var(--text);font-size:12px;margin-bottom:2px}
+.flow-text span{font-size:11px;color:var(--text-dim)}
+
+/* SECURITY TABLE */
+.sec-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:11px}
+.sec-table th{background:rgba(0,255,65,0.07);border:1px solid var(--border);padding:10px 14px;text-align:left;font-size:9px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase}
+.sec-table td{border:1px solid var(--border);padding:10px 14px;color:var(--text2);vertical-align:top}
+.sec-table tr:hover td{background:var(--green4)}
+.badge{display:inline-block;padding:2px 8px;font-size:9px;letter-spacing:1px;border:1px solid;border-radius:2px}
+.badge-green{color:var(--green);border-color:rgba(0,255,65,0.4);background:rgba(0,255,65,0.06)}
+.badge-red{color:#ff4060;border-color:rgba(255,0,60,0.4);background:rgba(255,0,60,0.06)}
+.badge-yellow{color:var(--yellow);border-color:rgba(255,204,0,0.4);background:rgba(255,204,0,0.06)}
+
+/* DB SCHEMA */
+.schema-box{background:rgba(0,8,0,0.95);border:1px solid var(--border);padding:20px;margin:16px 0;font-size:12px}
+.schema-table-name{font-family:'Orbitron',monospace;font-size:12px;font-weight:700;color:var(--yellow);margin-bottom:12px;letter-spacing:1px}
+.schema-field{display:flex;gap:16px;padding:7px 0;border-bottom:1px solid rgba(0,255,65,0.06)}
+.schema-field:last-child{border-bottom:none}
+.sf-name{color:var(--green);min-width:120px}
+.sf-type{color:#8be9fd;min-width:120px}
+.sf-note{color:var(--text-dim);font-size:11px}
+
+/* ARCH DIAGRAM */
+.arch-diagram{margin:24px 0;display:flex;flex-direction:column;align-items:center;gap:0}
+.arch-box{
+  width:100%;max-width:480px;
+  background:rgba(0,12,2,0.9);border:1px solid var(--border2);
+  padding:16px 22px;text-align:center;position:relative;
+}
+.arch-box-title{font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:2px;margin-bottom:4px}
+.arch-box-sub{font-size:10px;color:var(--text-dim)}
+.arch-arrow{display:flex;flex-direction:column;align-items:center;padding:6px 0;color:var(--text-dim);font-size:10px;letter-spacing:1px}
+.arch-arrow-line{width:1px;height:20px;background:var(--green)}
+.arch-arrow-head{font-size:14px;color:var(--green)}
+.ab-browser{border-color:rgba(0,229,255,0.5)}.ab-browser .arch-box-title{color:#00e5ff}
+.ab-flask{border-color:var(--border2)}.ab-flask .arch-box-title{color:var(--green)}
+.ab-mysql{border-color:rgba(255,204,0,0.5)}.ab-mysql .arch-box-title{color:var(--yellow)}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:32px;text-align:center;font-size:10px;color:var(--text-dim);letter-spacing:2px;position:relative;z-index:1}
+footer span{color:var(--green)}
+
+/* TIMELINE */
+.timeline{margin:20px 0;display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:20px;padding-bottom:24px;position:relative;padding-left:0}
+.tl-left{display:flex;flex-direction:column;align-items:center;width:40px;flex-shrink:0}
+.tl-dot{width:12px;height:12px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);flex-shrink:0}
+.tl-line{width:1px;flex:1;background:var(--border);margin-top:4px}
+.tl-item:last-child .tl-line{display:none}
+.tl-content strong{display:block;color:var(--text);font-size:12px;margin-bottom:4px;font-family:'Orbitron',monospace;font-size:11px;letter-spacing:1px}
+.tl-content span{font-size:11px;color:var(--text2)}
+
+/* PRINT */
+@media print{
+  #matrix,nav{display:none}
+  body{background:#fff;color:#000;font-size:11px}
+  .content{padding-top:20px}
+  section{page-break-inside:avoid}
+  .feat-card,.mockup,pre{border:1px solid #ccc}
+  h2,.cover-title,.mock-logo-name,.feat-title,.arch-box-title{color:#006600}
+  p,.feat-desc,.tl-content span,.flow-text span{color:#333}
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">⬡ NSCS</div>
+  <a class="nav-item active" href="#cover">Cover</a>
+  <a class="nav-item" href="#overview">Overview</a>
+  <a class="nav-item" href="#architecture">Architecture</a>
+  <a class="nav-item" href="#security">Security</a>
+  <a class="nav-item" href="#screens">Screens</a>
+  <a class="nav-item" href="#database">Database</a>
+  <a class="nav-item" href="#code">Code</a>
+  <a class="nav-item" href="#flow">Request Flow</a>
+  <a class="nav-item" href="#conclusion">Conclusion</a>
+</nav>
+
+<div class="content">
+
+<!-- ═══ COVER ═══ -->
+<section id="cover">
+  <div class="cover-badge"><span style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;animation:blink 1s step-end infinite"></span> CLASSIFIED — EDUCATIONAL USE ONLY</div>
+  <div class="cover-icon">⬡</div>
+  <div class="cover-title">NSCS<br>CYBER PORTAL</div>
+  <div class="cover-sub">Project Technical Report · Flask · MySQL · Cybersecurity</div>
+  <div style="font-size:11px;color:var(--text-dim);letter-spacing:2px;margin-top:8px">National Security Cyber System — Secure Authentication Platform</div>
+  <div class="cover-meta">
+    <div class="cover-meta-item"><div class="cmv">Flask 3.x</div><div class="cml">Backend Framework</div></div>
+    <div class="cover-meta-item"><div class="cmv">Bcrypt</div><div class="cml">Password Hashing</div></div>
+    <div class="cover-meta-item"><div class="cmv">MySQL</div><div class="cml">Database Engine</div></div>
+    <div class="cover-meta-item"><div class="cmv">3-Tier</div><div class="cml">Architecture</div></div>
+  </div>
+
+  <div style="margin-top:48px;border:1px solid rgba(0,255,65,0.2);background:rgba(0,12,2,0.85);padding:28px 36px;max-width:560px;position:relative">
+    <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#00ff41,transparent);box-shadow:0 0 12px #00ff41"></div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:4px;color:#4a8f52;text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:8px">
+      <span style="display:inline-block;width:16px;height:1px;background:#00ff41"></span>
+      Project Team Members
+      <span style="flex:1;height:1px;background:rgba(0,255,65,0.2);display:inline-block"></span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:14px"><span style="font-family:'Orbitron',monospace;font-size:10px;color:#00ff41;min-width:28px">01</span><span style="font-size:14px;color:#c0ffc8;letter-spacing:1px">Bendif Islam</span></div>
+      <div style="display:flex;align-items:center;gap:14px"><span style="font-family:'Orbitron',monospace;font-size:10px;color:#00ff41;min-width:28px">02</span><span style="font-size:14px;color:#c0ffc8;letter-spacing:1px">Fellag Abdelrahmen</span></div>
+      <div style="display:flex;align-items:center;gap:14px"><span style="font-family:'Orbitron',monospace;font-size:10px;color:#00ff41;min-width:28px">03</span><span style="font-size:14px;color:#c0ffc8;letter-spacing:1px">Toubi Nizar</span></div>
+      <div style="display:flex;align-items:center;gap:14px"><span style="font-family:'Orbitron',monospace;font-size:10px;color:#00ff41;min-width:28px">04</span><span style="font-size:14px;color:#c0ffc8;letter-spacing:1px">Bourouba Younes</span></div>
+      <div style="display:flex;align-items:center;gap:14px"><span style="font-family:'Orbitron',monospace;font-size:10px;color:#00ff41;min-width:28px">05</span><span style="font-size:14px;color:#c0ffc8;letter-spacing:1px">Skender Ishak</span></div>
+    </div>
+    <div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(0,255,65,0.2);font-family:'Share Tech Mono',monospace;font-size:9px;color:#4a8f52;letter-spacing:2px">
+      NSCS · National School of Cybersecurity · 2026
+    </div>
+  </div>
+</section>
+
+<!-- ═══ OVERVIEW ═══ -->
+<section id="overview">
+  <div class="section-tag">01 — Project Overview</div>
+  <h2>What Is This Project?</h2>
+  <p>The NSCS Cybersecurity Portal is a production-grade secure web authentication system built with Python Flask and MySQL. It replaces naive credential storage with real-world cybersecurity practices — the same techniques used in enterprise applications.</p>
+  <p>The system provides three core user-facing features: a secure login page, a real account registration page, and a protected dashboard visible only to authenticated users. Behind the scenes, three advanced security mechanisms protect every interaction.</p>
+
+  <div class="feat-grid">
+    <div class="feat-card">
+      <div class="feat-icon">🔐</div>
+      <div class="feat-title">Password Hashing</div>
+      <div class="feat-desc">Passwords are never stored as plain text. Every password is hashed using Bcrypt with a unique salt before being saved to the database.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🛡</div>
+      <div class="feat-title">SQL Injection Prevention</div>
+      <div class="feat-desc">All database queries use parameterised statements, making it impossible for an attacker to inject malicious SQL through input fields.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🔒</div>
+      <div class="feat-title">Session Management</div>
+      <div class="feat-desc">Authenticated sessions are server-managed with a 30-minute TTL. Protected routes check session state on every request using a decorator.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">✅</div>
+      <div class="feat-title">Input Validation</div>
+      <div class="feat-desc">Regex-enforced rules on username format, password length, and field completeness — validated server-side before any database operation.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🚪</div>
+      <div class="feat-title">Route Protection</div>
+      <div class="feat-desc">The @login_required decorator guards the /welcome route. Direct URL access by unauthenticated users redirects to the login page.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🎨</div>
+      <div class="feat-title">Matrix Rain UI</div>
+      <div class="feat-desc">A fully custom cyberpunk interface with live Matrix rain canvas, scanline overlay, corner decorations, glowing typography, and animated elements.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ARCHITECTURE ═══ -->
+<section id="architecture">
+  <div class="section-tag">02 — System Architecture</div>
+  <h2>3-Tier Architecture</h2>
+  <p>The application follows a classic 3-tier architecture separating the presentation, application, and data layers. This separation enforces security boundaries and makes each layer independently maintainable.</p>
+
+  <div class="arch-diagram">
+    <div class="arch-box ab-browser">
+      <div class="arch-box-title">🌐 Browser — Presentation Tier</div>
+      <div class="arch-box-sub">HTML · CSS · JavaScript · Canvas API<br>User types credentials → sends HTTP POST to Flask</div>
+    </div>
+    <div class="arch-arrow"><div class="arch-arrow-line"></div><div class="arch-arrow-head">▼ HTTP (port 5000)</div><div class="arch-arrow-line"></div></div>
+    <div class="arch-box ab-flask">
+      <div class="arch-box-title">⬡ Flask — Application Tier</div>
+      <div class="arch-box-sub">Python · Flask · Bcrypt · Session Management<br>Validates input → checks DB → manages session → renders template</div>
+    </div>
+    <div class="arch-arrow"><div class="arch-arrow-line"></div><div class="arch-arrow-head">▼ SQL (parameterised queries)</div><div class="arch-arrow-line"></div></div>
+    <div class="arch-box ab-mysql">
+      <div class="arch-box-title">🗄 MySQL — Data Tier</div>
+      <div class="arch-box-sub">MySQL via XAMPP · nscs_project database<br>Stores only bcrypt-hashed passwords — never plain text</div>
+    </div>
+  </div>
+
+  <h3>Technology Stack</h3>
+  <table class="sec-table">
+    <tr><th>Component</th><th>Technology</th><th>Purpose</th></tr>
+    <tr><td>Backend</td><td>Python 3.14 + Flask 3.x</td><td>HTTP routing, template rendering, session handling</td></tr>
+    <tr><td>Database</td><td>MySQL (XAMPP)</td><td>Persistent user data storage</td></tr>
+    <tr><td>DB Connector</td><td>Flask-MySQLdb</td><td>MySQL connection pool for Flask</td></tr>
+    <tr><td>Password Security</td><td>bcrypt (PyPI)</td><td>One-way hashing with automatic salt</td></tr>
+    <tr><td>Templates</td><td>Jinja2 (built-in)</td><td>Server-side HTML rendering</td></tr>
+    <tr><td>Frontend FX</td><td>Vanilla JS + Canvas API</td><td>Matrix rain, animations, clock</td></tr>
+    <tr><td>Fonts</td><td>Orbitron + Share Tech Mono</td><td>Cyberpunk hacker aesthetic</td></tr>
+  </table>
+</section>
+
+<!-- ═══ SECURITY ═══ -->
+<section id="security">
+  <div class="section-tag">03 — Security Implementation</div>
+  <h2>Security Mechanisms</h2>
+
+  <h3>3.1 — Password Hashing with Bcrypt</h3>
+  <p>Bcrypt is a password hashing algorithm designed to be intentionally slow, making brute-force attacks computationally expensive. It automatically generates a random salt for each hash, meaning identical passwords produce completely different hash strings.</p>
+
+  <table class="sec-table">
+    <tr><th>Property</th><th>Plain Text (Bad)</th><th>MD5/SHA1 (Weak)</th><th>Bcrypt (This Project ✓)</th></tr>
+    <tr><td>Reversible</td><td><span class="badge badge-red">YES — Dangerous</span></td><td><span class="badge badge-yellow">Crackable</span></td><td><span class="badge badge-green">No — One-way</span></td></tr>
+    <tr><td>Salted</td><td><span class="badge badge-red">No</span></td><td><span class="badge badge-red">No</span></td><td><span class="badge badge-green">Yes — Auto</span></td></tr>
+    <tr><td>Brute-force resistant</td><td><span class="badge badge-red">No</span></td><td><span class="badge badge-red">No — Fast</span></td><td><span class="badge badge-green">Yes — Slow by design</span></td></tr>
+    <tr><td>Rainbow table safe</td><td><span class="badge badge-red">No</span></td><td><span class="badge badge-red">No</span></td><td><span class="badge badge-green">Yes</span></td></tr>
+  </table>
+
+  <h3>3.2 — SQL Injection Prevention</h3>
+  <p>SQL Injection is one of the most common and dangerous web vulnerabilities (OWASP Top 10). Without protection, an attacker can input malicious SQL like <code style="color:var(--green)">admin'--</code> to bypass login entirely. Parameterised queries completely eliminate this risk.</p>
+
+  <table class="sec-table">
+    <tr><th>Method</th><th>Example</th><th>Status</th></tr>
+    <tr><td>String concatenation</td><td><code style="color:#ff4060">f"SELECT * FROM users WHERE username = '{username}'"</code></td><td><span class="badge badge-red">VULNERABLE</span></td></tr>
+    <tr><td>Parameterised query (this project)</td><td><code style="color:var(--green)">cursor.execute("SELECT * FROM users WHERE username = %s", (username,))</code></td><td><span class="badge badge-green">SECURE</span></td></tr>
+  </table>
+
+  <h3>3.3 — Session Management</h3>
+  <p>Flask sessions store authentication state server-side, encrypted with a secret key. The application uses a 30-minute lifetime, clears the session entirely on logout, and protects routes with a reusable decorator so no protected page can be accessed without a valid session.</p>
+
+  <table class="sec-table">
+    <tr><th>Feature</th><th>Implementation</th></tr>
+    <tr><td>Session timeout</td><td>30 minutes via app.permanent_session_lifetime</td></tr>
+    <tr><td>Secret key</td><td>os.urandom(24) — new key each server start</td></tr>
+    <tr><td>Route guarding</td><td>@login_required decorator with wraps()</td></tr>
+    <tr><td>Logout</td><td>session.clear() — invalidates all session data</td></tr>
+  </table>
+</section>
+
+<!-- ═══ SCREENS ═══ -->
+<section id="screens">
+  <div class="section-tag">04 — Application Screens</div>
+  <h2>Interface Snapshots</h2>
+  <p>Three screens make up the user-facing application. Each shares the same cyberpunk Matrix rain aesthetic with glowing green typography, scanline overlay, corner decorations, and a live timestamp display.</p>
+
+  <h3>Screen 1 — Secure Login Page (/login)</h3>
+  <div class="mockup">
+    <div class="mockup-bar">
+      <div class="mockup-dot md-red"></div>
+      <div class="mockup-dot md-yellow"></div>
+      <div class="mockup-dot md-green"></div>
+      <div class="mockup-url">http://localhost:5000/login</div>
+      <span style="font-size:10px;color:var(--text-dim);margin-left:auto">🔒 ENCRYPTED</span>
+    </div>
+    <div class="mockup-body" style="background:rgba(0,5,0,0.97)">
+      <!-- Matrix overlay -->
+      <div class="matrix-overlay">
+        <div class="matrix-col" style="left:5%;animation-duration:3s;animation-delay:0s">ア0Bカ1Fサ2E</div>
+        <div class="matrix-col" style="left:15%;animation-duration:2.3s;animation-delay:.5s">ナ9Cハ8Aマ7</div>
+        <div class="matrix-col" style="left:25%;animation-duration:3.5s;animation-delay:.2s">ヤ4Dラ5Bワ6</div>
+        <div class="matrix-col" style="left:40%;animation-duration:2.8s;animation-delay:.8s">ガ3Fザ2Aダ1</div>
+        <div class="matrix-col" style="left:60%;animation-duration:3.2s;animation-delay:.3s">バ8Eパ7Cイ6</div>
+        <div class="matrix-col" style="left:75%;animation-duration:2.5s;animation-delay:1s">ィ5Bキ4Aシ3</div>
+        <div class="matrix-col" style="left:88%;animation-duration:3.8s;animation-delay:.6s">チ2Fニ1Eヒ0</div>
+      </div>
+      <div class="mock-login">
+        <div class="mock-logo-box">
+          <div class="mock-logo-icon">⬡</div>
+          <div class="mock-logo-name">NSCS</div>
+          <div style="font-size:8px;color:var(--text-dim);letter-spacing:3px">NATIONAL SECURITY CYBER SYSTEM</div>
+        </div>
+        <div class="mock-tabs">
+          <div class="mock-tab active">▶ LOGIN</div>
+          <div class="mock-tab">+ REGISTER</div>
+        </div>
+        <div class="mock-input-label">Username</div>
+        <div class="mock-input">enter_username_</div>
+        <div class="mock-input-label">Password</div>
+        <div class="mock-input" style="color:var(--text-dim)">••••••••••••</div>
+        <div class="mock-btn">AUTHENTICATE →</div>
+        <div class="mock-sec-badge">🔒 BCRYPT · PARAMETERISED SQL · SESSION SECURED</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Screen 2 — Account Registration (/signup)</h3>
+  <div class="mockup">
+    <div class="mockup-bar">
+      <div class="mockup-dot md-red"></div>
+      <div class="mockup-dot md-yellow"></div>
+      <div class="mockup-dot md-green"></div>
+      <div class="mockup-url">http://localhost:5000/signup</div>
+      <span style="font-size:10px;color:var(--text-dim);margin-left:auto">🔒 ENCRYPTED</span>
+    </div>
+    <div class="mockup-body" style="background:rgba(0,5,0,0.97)">
+      <div class="matrix-overlay">
+        <div class="matrix-col" style="left:8%;animation-duration:2.9s;animation-delay:.1s">ア0Bカ1F</div>
+        <div class="matrix-col" style="left:20%;animation-duration:3.3s;animation-delay:.7s">ナ9Cハ8A</div>
+        <div class="matrix-col" style="left:55%;animation-duration:2.6s;animation-delay:.4s">ヤ4Dラ5B</div>
+        <div class="matrix-col" style="left:70%;animation-duration:3.7s;animation-delay:.9s">ガ3Fザ2A</div>
+        <div class="matrix-col" style="left:85%;animation-duration:2.4s;animation-delay:.2s">バ8Eパ7C</div>
+      </div>
+      <div class="mock-login">
+        <div class="mock-logo-box">
+          <div class="mock-logo-icon">⬡</div>
+          <div class="mock-logo-name">NSCS</div>
+          <div style="font-size:8px;color:var(--text-dim);letter-spacing:3px">CREATE SECURE ACCOUNT</div>
+        </div>
+        <div class="mock-tabs">
+          <div class="mock-tab">▶ LOGIN</div>
+          <div class="mock-tab active">+ REGISTER</div>
+        </div>
+        <div class="mock-input-label">Full Name</div>
+        <div class="mock-input">agent_full_name_</div>
+        <div class="mock-input-label">Username</div>
+        <div class="mock-input" style="color:var(--text-dim)">unique_username</div>
+        <div class="mock-input-label">Password</div>
+        <div class="mock-input" style="color:var(--text-dim)">min 8 characters</div>
+        <div class="mock-input-label">Confirm Password</div>
+        <div class="mock-input" style="color:var(--text-dim)">repeat password</div>
+        <div class="mock-btn">CREATE ACCOUNT →</div>
+        <div class="mock-sec-badge">🔒 BCRYPT · PARAMETERISED SQL · VALIDATED INPUT</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Screen 3 — Secure Dashboard (/welcome)</h3>
+  <div class="mockup">
+    <div class="mockup-bar">
+      <div class="mockup-dot md-red"></div>
+      <div class="mockup-dot md-yellow"></div>
+      <div class="mockup-dot md-green"></div>
+      <div class="mockup-url">http://localhost:5000/welcome</div>
+      <span style="font-size:10px;color:var(--green);margin-left:auto">✔ AUTHENTICATED SESSION</span>
+    </div>
+    <div class="mockup-body" style="padding:0;background:rgba(0,5,0,0.97)">
+      <div class="matrix-overlay">
+        <div class="matrix-col" style="left:3%;animation-duration:3.1s;animation-delay:0s">ア0Bカ</div>
+        <div class="matrix-col" style="left:12%;animation-duration:2.7s;animation-delay:.6s">ナ9Cハ</div>
+        <div class="matrix-col" style="left:35%;animation-duration:3.4s;animation-delay:.3s">ヤ4Dラ</div>
+        <div class="matrix-col" style="left:50%;animation-duration:2.2s;animation-delay:.9s">ガ3Fザ</div>
+        <div class="matrix-col" style="left:65%;animation-duration:3.6s;animation-delay:.4s">バ8Eパ</div>
+        <div class="matrix-col" style="left:80%;animation-duration:2.8s;animation-delay:.1s">イィキ</div>
+        <div class="matrix-col" style="left:92%;animation-duration:3.3s;animation-delay:.7s">ヤ4D</div>
+      </div>
+      <div class="mock-topbar">
+        <div class="mock-topbar-logo">⬡ NSCS</div>
+        <div class="mock-topbar-right">
+          <span>AGENT // ISLAM</span>
+          <span>2026-04-11 UTC</span>
+          <div class="mock-logout">⏻ LOGOUT</div>
+        </div>
+      </div>
+      <div style="padding:14px">
+        <div style="background:rgba(0,255,65,0.04);border:1px solid rgba(0,255,65,0.45);padding:14px 18px;margin-bottom:12px;position:relative">
+          <div style="font-family:'Orbitron',monospace;font-size:14px;font-weight:900;color:var(--green);text-shadow:0 0 10px var(--green)">WELCOME BACK, ISLAM</div>
+          <div style="font-size:9px;color:var(--text-dim);margin-top:3px">Session initialized · Agent: islam · Clearance: LEVEL 3</div>
+        </div>
+        <div class="mock-cards">
+          <div class="mock-card"><div class="mock-card-val">SECURE</div><div class="mock-card-lbl">Status</div></div>
+          <div class="mock-card"><div class="mock-card-val">BCRYPT</div><div class="mock-card-lbl">Hashing</div></div>
+          <div class="mock-card"><div class="mock-card-val">ON</div><div class="mock-card-lbl">SQL Shield</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ DATABASE ═══ -->
+<section id="database">
+  <div class="section-tag">05 — Database Schema</div>
+  <h2>MySQL Database Structure</h2>
+  <p>The application uses a single <code style="color:var(--green)">users</code> table in the <code style="color:var(--green)">nscs_project</code> database. The password column stores only the bcrypt hash — never the original password.</p>
+
+  <div class="schema-box">
+    <div class="schema-table-name">TABLE: users (nscs_project)</div>
+    <div class="schema-field"><span class="sf-name">id</span><span class="sf-type">INT</span><span class="sf-note">AUTO_INCREMENT PRIMARY KEY</span></div>
+    <div class="schema-field"><span class="sf-name">username</span><span class="sf-type">VARCHAR(20)</span><span class="sf-note">UNIQUE NOT NULL — validated by regex</span></div>
+    <div class="schema-field"><span class="sf-name">name</span><span class="sf-type">VARCHAR(100)</span><span class="sf-note">Display name shown on dashboard</span></div>
+    <div class="schema-field"><span class="sf-name">password</span><span class="sf-type">VARCHAR(255)</span><span class="sf-note">NOT NULL — bcrypt hash only, never plain text</span></div>
+    <div class="schema-field"><span class="sf-name">created_at</span><span class="sf-type">TIMESTAMP</span><span class="sf-note">DEFAULT CURRENT_TIMESTAMP</span></div>
+  </div>
+
+  <pre data-label="SQL — CREATE TABLE">
+<span class="kw">CREATE DATABASE</span> <span class="var">nscs_project</span>;
+<span class="kw">USE</span> <span class="var">nscs_project</span>;
+
+<span class="kw">CREATE TABLE</span> <span class="fn">users</span> (
+  <span class="var">id</span>         INT          AUTO_INCREMENT <span class="kw">PRIMARY KEY</span>,
+  <span class="var">username</span>   VARCHAR(20)  <span class="kw">UNIQUE NOT NULL</span>,
+  <span class="var">name</span>       VARCHAR(100) <span class="kw">NOT NULL</span>,
+  <span class="var">password</span>   VARCHAR(255) <span class="kw">NOT NULL</span>,   <span class="cm">-- stores bcrypt hash</span>
+  <span class="var">created_at</span> TIMESTAMP    <span class="kw">DEFAULT</span> CURRENT_TIMESTAMP
+);</pre>
+</section>
+
+<!-- ═══ CODE ═══ -->
+<section id="code">
+  <div class="section-tag">06 — Key Code Excerpts</div>
+  <h2>Implementation Details</h2>
+
+  <h3>Login Route — Parameterised Query + Bcrypt Check</h3>
+  <pre data-label="app.py — /login">
+<span class="cm"># SQL INJECTION PREVENTION: parameterised query</span>
+<span class="var">cursor</span>.<span class="fn">execute</span>(
+    <span class="str">'SELECT * FROM users WHERE username = %s'</span>,
+    (<span class="var">username</span>,)   <span class="cm"># tuple prevents injection</span>
+)
+<span class="var">account</span> = <span class="var">cursor</span>.<span class="fn">fetchone</span>()
+
+<span class="kw">if</span> <span class="var">account</span>:
+    <span class="cm"># BCRYPT CHECK — compare against stored hash</span>
+    <span class="var">password_ok</span> = <span class="var">bcrypt</span>.<span class="fn">checkpw</span>(
+        <span class="var">password</span>.<span class="fn">encode</span>(<span class="str">'utf-8'</span>),
+        <span class="var">account</span>[<span class="str">'password'</span>].<span class="fn">encode</span>(<span class="str">'utf-8'</span>)
+    )
+    <span class="kw">if</span> <span class="var">password_ok</span>:
+        <span class="cm"># SESSION MANAGEMENT</span>
+        <span class="var">session</span>.<span class="fn">permanent</span> = <span class="kw">True</span>
+        <span class="var">session</span>[<span class="str">'loggedin'</span>] = <span class="kw">True</span>
+        <span class="var">session</span>[<span class="str">'username'</span>] = <span class="var">account</span>[<span class="str">'username'</span>]
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="fn">url_for</span>(<span class="str">'welcome'</span>))</pre>
+
+  <h3>Signup Route — Bcrypt Hash on Registration</h3>
+  <pre data-label="app.py — /signup">
+<span class="cm"># HASH the password before storing</span>
+<span class="var">hashed</span> = <span class="var">bcrypt</span>.<span class="fn">hashpw</span>(
+    <span class="var">password</span>.<span class="fn">encode</span>(<span class="str">'utf-8'</span>),
+    <span class="var">bcrypt</span>.<span class="fn">gensalt</span>()          <span class="cm"># random salt per user</span>
+).<span class="fn">decode</span>(<span class="str">'utf-8'</span>)
+
+<span class="cm"># INSERT with parameterised query</span>
+<span class="var">cursor</span>.<span class="fn">execute</span>(
+    <span class="str">'INSERT INTO users (username, name, password) VALUES (%s, %s, %s)'</span>,
+    (<span class="var">username</span>, <span class="var">name</span>, <span class="var">hashed</span>)
+)
+<span class="var">mysql</span>.<span class="var">connection</span>.<span class="fn">commit</span>()</pre>
+
+  <h3>Route Protection Decorator</h3>
+  <pre data-label="app.py — @login_required">
+<span class="kw">def</span> <span class="fn">login_required</span>(<span class="var">f</span>):
+    <span class="kw">@</span><span class="fn">wraps</span>(<span class="var">f</span>)
+    <span class="kw">def</span> <span class="fn">decorated</span>(*<span class="var">args</span>, **<span class="var">kwargs</span>):
+        <span class="kw">if</span> <span class="str">'loggedin'</span> <span class="kw">not in</span> <span class="var">session</span>:
+            <span class="kw">return</span> <span class="fn">redirect</span>(<span class="fn">url_for</span>(<span class="str">'login'</span>))
+        <span class="kw">return</span> <span class="fn">f</span>(*<span class="var">args</span>, **<span class="var">kwargs</span>)
+    <span class="kw">return</span> <span class="var">decorated</span>
+
+<span class="kw">@</span><span class="var">app</span>.<span class="fn">route</span>(<span class="str">'/welcome'</span>)
+<span class="kw">@</span><span class="fn">login_required</span>   <span class="cm"># ← guards this route</span>
+<span class="kw">def</span> <span class="fn">welcome</span>():
+    <span class="kw">return</span> <span class="fn">render_template</span>(<span class="str">'welcome.html'</span>, ...)</pre>
+</section>
+
+<!-- ═══ FLOW ═══ -->
+<section id="flow">
+  <div class="section-tag">07 — Request Flow</div>
+  <h2>Login Request Lifecycle</h2>
+  <p>Every login attempt goes through this exact sequence. Security checks happen at multiple layers — the application never trusts raw user input.</p>
+
+  <div class="flow">
+    <div class="flow-step"><div class="flow-n">01</div><div class="flow-text"><strong>User submits login form</strong><span>Browser sends HTTP POST to /login with username + password fields</span></div></div>
+    <div class="flow-step"><div class="flow-n">02</div><div class="flow-text"><strong>Input validation</strong><span>Flask checks that both fields are non-empty before any DB call</span></div></div>
+    <div class="flow-step"><div class="flow-n">03</div><div class="flow-text"><strong>Parameterised query executes</strong><span>cursor.execute('SELECT * FROM users WHERE username = %s', (username,)) — SQL injection impossible</span></div></div>
+    <div class="flow-step"><div class="flow-n">04</div><div class="flow-text"><strong>Bcrypt comparison</strong><span>bcrypt.checkpw() compares the submitted password against the stored hash</span></div></div>
+    <div class="flow-step"><div class="flow-n">05</div><div class="flow-text"><strong>Session created</strong><span>On success: session['loggedin'] = True, session['username'] = ..., permanent = True (30 min TTL)</span></div></div>
+    <div class="flow-step"><div class="flow-n">06</div><div class="flow-text"><strong>Redirect to /welcome</strong><span>Flask redirects the browser; the @login_required decorator confirms session is valid</span></div></div>
+    <div class="flow-step"><div class="flow-n">07</div><div class="flow-text"><strong>Dashboard rendered</strong><span>Jinja2 renders welcome.html with session data — user sees their secure dashboard</span></div></div>
+  </div>
+</section>
+
+<!-- ═══ CONCLUSION ═══ -->
+<section id="conclusion">
+  <div class="section-tag">08 — Conclusion</div>
+  <h2>What This Project Demonstrates</h2>
+  <p>This project moves far beyond a toy demo. It implements three of the OWASP Top 10 defences in a real Flask application: protection against Injection attacks (A03), Broken Authentication (A07), and Identification and Authentication Failures.</p>
+
+  <div class="feat-grid">
+    <div class="feat-card">
+      <div class="feat-icon">✔</div>
+      <div class="feat-title">Production Security Patterns</div>
+      <div class="feat-desc">The same patterns — bcrypt, parameterised queries, session guards — are used in real-world applications like Django and Laravel.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">✔</div>
+      <div class="feat-title">Real Sign-up / Login Flow</div>
+      <div class="feat-desc">No hardcoded test accounts. Users register with validated credentials, which are hashed and stored permanently in MySQL.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">✔</div>
+      <div class="feat-title">Complete 3-Tier Architecture</div>
+      <div class="feat-desc">Browser, Flask application, and MySQL database are fully separated, communicating through well-defined interfaces.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">✔</div>
+      <div class="feat-title">Custom Cybersecurity UI</div>
+      <div class="feat-desc">Fully hand-coded interface with Matrix rain canvas, scanlines, Orbitron font, glowing effects, and live UTC clock. Zero templates.</div>
+    </div>
+  </div>
+
+  <h3>Future Improvements</h3>
+  <table class="sec-table">
+    <tr><th>Feature</th><th>Current State</th><th>Production Upgrade</th></tr>
+    <tr><td>Secret key</td><td>os.urandom() at runtime</td><td>Environment variable via python-dotenv</td></tr>
+    <tr><td>CSRF protection</td><td>Not implemented</td><td>Flask-WTF CSRF tokens</td></tr>
+    <tr><td>HTTPS</td><td>HTTP (development)</td><td>SSL certificate + nginx reverse proxy</td></tr>
+    <tr><td>Rate limiting</td><td>Not implemented</td><td>Flask-Limiter on /login endpoint</td></tr>
+    <tr><td>Debug mode</td><td>Enabled</td><td>debug=False + Gunicorn WSGI</td></tr>
+  </table>
+</section>
+
+</div><!-- /content -->
+
+<footer>
+  <div style="font-family:'Orbitron',monospace;font-size:16px;font-weight:900;color:var(--green);text-shadow:0 0 15px var(--green);margin-bottom:8px">⬡ NSCS CYBERSECURITY PORTAL</div>
+  <div>Technical Project Report · Python Flask · MySQL · Bcrypt · 2026</div>
+  <div style="margin-top:8px">National Security Cyber System — <span>Educational Cybersecurity Project</span></div>
+</footer>
+
+<script>
+// MATRIX
+const canvas = document.getElementById('matrix');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; init(); });
+const chars = 'アカサタナハマヤラワ0123456789ABCDEF><{}[]';
+const fontSize = 13; let cols, drops;
+function init() { cols = Math.floor(canvas.width / fontSize); drops = Array(cols).fill(1); }
+init();
+function draw() {
+  ctx.fillStyle = 'rgba(0,5,0,0.05)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  for (let i = 0; i < cols; i++) {
+    const char = chars[Math.floor(Math.random() * chars.length)];
+    ctx.fillStyle = Math.random() > 0.97 ? '#ffffff' : '#00cc33';
+    ctx.font = fontSize + 'px Share Tech Mono'; ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+}
+setInterval(draw, 50);
+
+// NAV ACTIVE
+const sections = document.querySelectorAll('section[id]');
+const navItems = document.querySelectorAll('.nav-item');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navItems.forEach(n => n.classList.remove('active'));
+      const nav = document.querySelector(`.nav-item[href="#${e.target.id}"]`);
+      if (nav) nav.classList.add('active');
+    }
+  });
+}, { threshold: 0.3 });
+sections.forEach(s => obs.observe(s));
+
+// BLINK KEYFRAMES inline fix
+const style = document.createElement('style');
+style.textContent = '@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}';
+document.head.appendChild(style);
+</script>
+</body>
+</html>

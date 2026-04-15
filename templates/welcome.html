@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NSCS | Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#00ff41;--green2:#00cc33;--green3:#008f22;
+  --bg:#000a00;--panel:rgba(0,12,2,0.9);
+  --border:rgba(0,255,65,0.2);--border2:rgba(0,255,65,0.5);
+  --text:#b0ffb8;--text-dim:#4a8f52;
+}
+html,body{height:100%;overflow-x:hidden}
+body{background:var(--bg);font-family:'Share Tech Mono',monospace;color:var(--text);min-height:100vh}
+#matrix{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;opacity:0.1;pointer-events:none}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.06) 3px,rgba(0,0,0,0.06) 4px);pointer-events:none;z-index:9999}
+
+/* TOPBAR */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(0,5,0,0.95);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(20px);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;height:52px;
+}
+.topbar-logo{font-family:'Orbitron',monospace;font-weight:900;font-size:14px;letter-spacing:5px;color:var(--green);text-shadow:0 0 15px var(--green)}
+.topbar-right{display:flex;align-items:center;gap:20px}
+.topbar-user{font-size:11px;color:var(--green);letter-spacing:2px}
+.topbar-user span{color:var(--text-dim)}
+.logout-btn{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;letter-spacing:2px;
+  background:transparent;border:1px solid rgba(255,0,60,0.5);
+  color:rgba(255,0,60,0.8);padding:6px 14px;cursor:pointer;
+  transition:all .2s;text-decoration:none;
+}
+.logout-btn:hover{background:rgba(255,0,60,0.1);border-color:#ff4060;color:#ff4060}
+
+/* MAIN */
+main{position:relative;z-index:1;padding:32px 28px;max-width:1100px;margin:0 auto}
+
+/* WELCOME BANNER */
+.welcome-banner{
+  border:1px solid var(--border2);
+  background:rgba(0,255,65,0.04);
+  padding:28px 32px;
+  margin-bottom:28px;
+  position:relative;
+  overflow:hidden;
+  animation:fade-up .5s ease;
+}
+@keyframes fade-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.welcome-banner::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--green),transparent);box-shadow:0 0 15px var(--green)}
+.welcome-banner::after{content:'ACCESS GRANTED';position:absolute;right:24px;top:50%;transform:translateY(-50%);font-family:'Orbitron',monospace;font-size:42px;font-weight:900;color:rgba(0,255,65,0.05);letter-spacing:4px;white-space:nowrap}
+.wbanner-sub{font-size:10px;color:var(--text-dim);letter-spacing:3px;margin-bottom:6px;text-transform:uppercase}
+.wbanner-name{font-family:'Orbitron',monospace;font-size:clamp(1.4rem,4vw,2.2rem);font-weight:900;color:var(--green);text-shadow:0 0 25px var(--green);letter-spacing:2px}
+.wbanner-line{margin-top:4px;font-size:12px;color:var(--text-dim)}
+.wbanner-line em{color:var(--text);font-style:normal}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:28px}
+
+/* STAT CARD */
+.stat-card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:20px 22px;
+  transition:all .25s;
+  animation:fade-up .5s ease both;
+  position:relative;overflow:hidden;
+}
+.stat-card:hover{border-color:var(--border2);box-shadow:0 0 20px rgba(0,255,65,0.08);transform:translateY(-2px)}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent);opacity:0;transition:.3s}
+.stat-card:hover::before{opacity:1}
+.stat-label{font-size:9px;letter-spacing:3px;color:var(--text-dim);text-transform:uppercase;margin-bottom:10px}
+.stat-value{font-family:'Orbitron',monospace;font-size:1.3rem;font-weight:700;color:var(--green);text-shadow:0 0 12px var(--green)}
+.stat-badge{display:inline-block;margin-top:8px;font-size:9px;letter-spacing:2px;padding:3px 8px;border:1px solid rgba(0,255,65,0.3);color:var(--text-dim)}
+
+/* SECTION TITLE */
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:10px;letter-spacing:4px;color:var(--text-dim);text-transform:uppercase}
+.sec-head::before{content:'';display:inline-block;width:16px;height:1px;background:var(--green)}
+
+/* SECURITY PANEL */
+.sec-panel{background:var(--panel);border:1px solid var(--border);padding:22px;margin-bottom:28px;animation:fade-up .5s .15s ease both}
+.sec-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.sec-row{display:flex;align-items:center;gap:12px;font-size:12px}
+.sec-icon{width:32px;height:32px;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.sec-info strong{display:block;color:var(--green);font-size:11px;letter-spacing:1px}
+.sec-info span{font-size:10px;color:var(--text-dim)}
+
+/* ACTIVITY LOG */
+.log-panel{background:var(--panel);border:1px solid var(--border);padding:22px;animation:fade-up .5s .25s ease both}
+.log-entry{display:flex;gap:16px;padding:9px 0;border-bottom:1px solid rgba(0,255,65,0.06);font-size:11px;align-items:flex-start}
+.log-entry:last-child{border-bottom:none}
+.log-time{color:var(--text-dim);white-space:nowrap;font-size:10px;padding-top:1px}
+.log-dot{width:6px;height:6px;border-radius:50%;margin-top:3px;flex-shrink:0}
+.dot-green{background:var(--green);box-shadow:0 0 6px var(--green)}
+.dot-yellow{background:#ffcc00;box-shadow:0 0 6px #ffcc00}
+.log-msg{color:var(--text)}
+.log-tag{display:inline-block;font-size:9px;letter-spacing:1px;padding:1px 6px;background:rgba(0,255,65,0.08);border:1px solid rgba(0,255,65,0.2);color:var(--green);margin-top:3px}
+
+/* TERMINAL TICKER */
+.ticker{
+  background:rgba(0,5,0,0.8);border:1px solid var(--border);
+  padding:10px 16px;font-size:11px;color:var(--text-dim);
+  margin-bottom:28px;display:flex;gap:12px;align-items:center;
+  overflow:hidden;white-space:nowrap;
+}
+.ticker-label{color:var(--green);letter-spacing:2px;font-size:10px;flex-shrink:0}
+.ticker-content{overflow:hidden;flex:1}
+.ticker-inner{display:inline-block;animation:ticker 25s linear infinite}
+@keyframes ticker{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="topbar">
+  <div class="topbar-logo">⬡ NSCS</div>
+  <div class="topbar-right">
+    <div class="topbar-user"><span>AGENT //</span> {{ username | upper }}</div>
+    <div id="tclock" style="font-size:10px;color:var(--text-dim);letter-spacing:1px"></div>
+    <a href="/logout" class="logout-btn">⏻ LOGOUT</a>
+  </div>
+</div>
+
+<main>
+
+  <!-- TICKER -->
+  <div class="ticker">
+    <div class="ticker-label">SYS.FEED</div>
+    <div class="ticker-content">
+      <div class="ticker-inner">
+        ██ THREAT LEVEL: NOMINAL &nbsp;·&nbsp;
+        BCRYPT HASH ROUNDS: 12 &nbsp;·&nbsp;
+        SQL INJECTION SHIELD: ACTIVE &nbsp;·&nbsp;
+        SESSION TTL: 30 MIN &nbsp;·&nbsp;
+        FIREWALL STATUS: ONLINE &nbsp;·&nbsp;
+        LAST INTRUSION ATTEMPT: BLOCKED &nbsp;·&nbsp;
+        ENCRYPTION: AES-256-GCM &nbsp;·&nbsp;
+        AUDIT LOG: RECORDING
+      </div>
+    </div>
+  </div>
+
+  <!-- WELCOME BANNER -->
+  <div class="welcome-banner">
+    <div class="wbanner-sub">// authentication successful — identity verified</div>
+    <div class="wbanner-name">WELCOME BACK, {{ name | upper }}</div>
+    <div class="wbanner-line">Session initialized · Agent: <em>{{ username }}</em> · Clearance: <em style="color:var(--green)">LEVEL 3</em></div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="grid">
+    <div class="stat-card">
+      <div class="stat-label">Security Status</div>
+      <div class="stat-value">SECURE</div>
+      <div class="stat-badge">✔ All systems nominal</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Session Protection</div>
+      <div class="stat-value">ACTIVE</div>
+      <div class="stat-badge">30 min timeout</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Password Storage</div>
+      <div class="stat-value">BCRYPT</div>
+      <div class="stat-badge">Salt rounds: 12</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">SQL Shield</div>
+      <div class="stat-value">ON</div>
+      <div class="stat-badge">Parameterised queries</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Clearance Level</div>
+      <div class="stat-value">LVL 3</div>
+      <div class="stat-badge">Standard access</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Threats Blocked</div>
+      <div class="stat-value">0</div>
+      <div class="stat-badge" id="session-age">Session: 0s</div>
+    </div>
+  </div>
+
+  <!-- SECURITY FEATURES -->
+  <div class="sec-head">Security Architecture</div>
+  <div class="sec-panel">
+    <div class="sec-rows">
+      <div class="sec-row">
+        <div class="sec-icon">🔐</div>
+        <div class="sec-info"><strong>Bcrypt Password Hashing</strong><span>One-way salted hash — plain text never stored</span></div>
+      </div>
+      <div class="sec-row">
+        <div class="sec-icon">🛡</div>
+        <div class="sec-info"><strong>SQL Injection Prevention</strong><span>Parameterised queries via MySQLdb cursor</span></div>
+      </div>
+      <div class="sec-row">
+        <div class="sec-icon">🔒</div>
+        <div class="sec-info"><strong>Session Management</strong><span>Server-side session with 30-min TTL</span></div>
+      </div>
+      <div class="sec-row">
+        <div class="sec-icon">✅</div>
+        <div class="sec-info"><strong>Input Validation</strong><span>Regex-enforced username & password rules</span></div>
+      </div>
+      <div class="sec-row">
+        <div class="sec-icon">🚪</div>
+        <div class="sec-info"><strong>Route Guards</strong><span>@login_required decorator on protected routes</span></div>
+      </div>
+      <div class="sec-row">
+        <div class="sec-icon">🔑</div>
+        <div class="sec-info"><strong>Random Secret Key</strong><span>os.urandom(24) on every server start</span></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SCHOOL INTRO BUTTON -->
+  <div class="sec-head" style="margin-top:4px">Explore Our Institution</div>
+  <a href="/school" style="text-decoration:none;display:block;margin-bottom:28px">
+    <div style="
+      background:linear-gradient(135deg,rgba(0,12,2,0.95) 0%,rgba(0,20,5,0.95) 100%);
+      border:1px solid rgba(0,255,65,0.5);
+      padding:32px 36px;
+      display:flex;align-items:center;justify-content:space-between;
+      position:relative;overflow:hidden;
+      transition:all .3s;
+      box-shadow:0 0 0 rgba(0,255,65,0);
+      cursor:pointer;
+    "
+    onmouseover="this.style.boxShadow='0 0 40px rgba(0,255,65,0.15)';this.style.borderColor='rgba(0,255,65,0.9)';this.querySelector('.school-arrow').style.transform='translateX(8px)'"
+    onmouseout="this.style.boxShadow='0 0 0 rgba(0,255,65,0)';this.style.borderColor='rgba(0,255,65,0.5)';this.querySelector('.school-arrow').style.transform='translateX(0)'">
+      <!-- Top glow line -->
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#00ff41,transparent);box-shadow:0 0 15px #00ff41"></div>
+      <!-- Matrix letters watermark -->
+      <div style="position:absolute;right:160px;top:50%;transform:translateY(-50%);font-family:'Share Tech Mono',monospace;font-size:48px;font-weight:900;color:rgba(0,255,65,0.04);letter-spacing:4px;white-space:nowrap;pointer-events:none">NSCS 2024</div>
+
+      <div style="display:flex;align-items:center;gap:24px;position:relative;z-index:1">
+        <div style="font-size:48px;filter:drop-shadow(0 0 12px #00ff41);animation:pulse-glow 2.5s ease-in-out infinite">⬡</div>
+        <div>
+          <div style="font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:4px;color:rgba(0,255,65,0.6);text-transform:uppercase;margin-bottom:6px">// ACCESS GRANTED — CLICK TO EXPLORE</div>
+          <div style="font-family:'Orbitron',monospace;font-size:1.4rem;font-weight:900;color:#00ff41;text-shadow:0 0 20px #00ff41,0 0 40px rgba(0,255,65,0.4);letter-spacing:2px">NATIONAL SCHOOL OF CYBERSECURITY</div>
+          <div style="font-size:12px;color:rgba(176,255,184,0.6);margin-top:4px;font-family:'Share Tech Mono',monospace;letter-spacing:2px">المدرسة الوطنية العليا في الأمن السيبراني — Algiers, Algeria</div>
+          <div style="display:flex;gap:20px;margin-top:14px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(0,255,65,0.5)"><span style="color:#00ff41">✔</span> Our Campus</div>
+            <div style="display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(0,255,65,0.5)"><span style="color:#00ff41">✔</span> Our Mission</div>
+            <div style="display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(0,255,65,0.5)"><span style="color:#00ff41">✔</span> Official Events</div>
+            <div style="display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(0,255,65,0.5)"><span style="color:#00ff41">✔</span> Vision 2030</div>
+          </div>
+        </div>
+      </div>
+      <div class="school-arrow" style="font-family:'Orbitron',monospace;font-size:2rem;color:#00ff41;font-weight:900;position:relative;z-index:1;transition:transform .3s ease;text-shadow:0 0 15px #00ff41">→</div>
+    </div>
+  </a>
+
+  <!-- ACTIVITY LOG -->
+  <div class="sec-head">Activity Log</div>
+  <div class="log-panel">
+    <div class="log-entry">
+      <div class="log-time" id="login-time">--:--:--</div>
+      <div class="log-dot dot-green"></div>
+      <div><div class="log-msg">Successful authentication — identity verified</div><div class="log-tag">AUTH.SUCCESS</div></div>
+    </div>
+    <div class="log-entry">
+      <div class="log-time" id="login-time2">--:--:--</div>
+      <div class="log-dot dot-green"></div>
+      <div><div class="log-msg">Session created and encrypted with Flask secret key</div><div class="log-tag">SESSION.INIT</div></div>
+    </div>
+    <div class="log-entry">
+      <div class="log-time" id="login-time3">--:--:--</div>
+      <div class="log-dot dot-green"></div>
+      <div><div class="log-msg">Welcome dashboard access granted for agent: {{ username }}</div><div class="log-tag">ROUTE.ACCESS</div></div>
+    </div>
+    <div class="log-entry">
+      <div class="log-time" id="login-time4">--:--:--</div>
+      <div class="log-dot dot-yellow"></div>
+      <div><div class="log-msg">Session expiry scheduled in 30 minutes</div><div class="log-tag">SESSION.TTL</div></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// MATRIX
+const canvas = document.getElementById('matrix');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; init(); });
+const chars = 'アカサタナハマヤラワガザダバパキシチニヒミリギジヂビピ0123456789ABCDEF><{}[]';
+const fontSize = 13; let cols, drops;
+function init() { cols = Math.floor(canvas.width / fontSize); drops = Array(cols).fill(1); }
+init();
+function draw() {
+  ctx.fillStyle = 'rgba(0,5,0,0.05)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  for (let i = 0; i < cols; i++) {
+    const char = chars[Math.floor(Math.random() * chars.length)];
+    ctx.fillStyle = Math.random() > 0.97 ? '#ffffff' : '#00cc33';
+    ctx.font = fontSize + 'px Share Tech Mono'; ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+}
+setInterval(draw, 50);
+
+// CLOCK + LOG TIMES
+const now = new Date();
+const ts = now.toTimeString().split(' ')[0];
+document.getElementById('tclock').textContent = now.toISOString().replace('T',' ').split('.')[0]+' UTC';
+['login-time','login-time2','login-time3','login-time4'].forEach(id => { document.getElementById(id).textContent = ts; });
+
+// SESSION TIMER
+let secs = 0;
+setInterval(() => {
+  secs++;
+  document.getElementById('session-age').textContent = 'Session: ' + (secs < 60 ? secs+'s' : Math.floor(secs/60)+'m '+secs%60+'s');
+}, 1000);
+
+// CLOCK UPDATE
+setInterval(() => { document.getElementById('tclock').textContent = new Date().toISOString().replace('T',' ').split('.')[0]+' UTC'; }, 1000);
+</script>
+</body>
+</html>
